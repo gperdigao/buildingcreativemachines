@@ -1,1306 +1,435 @@
-<!DOCTYPE html>
-<html lang="pt">
+<!doctype html>
+<html lang="en">
 <head>
-
-<link rel="icon" href="https://fav.farm/🤖" />
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code&family=Inter&display=swap" rel="stylesheet">
-<style>
-  body {
-    font-family: 'Inter', sans-serif;
-  }
-</style>
-
-  
-  <meta charset="UTF-8">
-  <title>Building Creative Machines (by Gonçalo Perdigão)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive gallery of 244 experiments in creative coding by Gonçalo Perdigão.">
+  <title>Building Creative Machines · Gonçalo Perdigão</title>
   <style>
-    body {
-      font-family: sans-serif;
-      background: #f5f5f5;
-      margin: 0;
-      padding: 2rem;
-    }
-    h1 {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-    .card {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      overflow: hidden;
-      padding: 1rem;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .card:hover {
-      transform: scale(1.02);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-    }
-    .title {
-      font-weight: bold;
-      font-size: 1rem;
-      color: #0366d6;
-    }
+    :root{color-scheme:dark;--base:#17162b;--panel:#24213e;--line:#45405e;--ink:#fff5e4;--muted:#c9c1db;--accent:#ffb799}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+    [hidden]{display:none!important}
+    .wrap{width:min(92%,78rem);margin-inline:auto}
+    nav,footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.35rem 0;color:var(--muted)}
+    nav{border-bottom:1px solid var(--line)}
+    nav a:hover,footer a:hover{color:var(--ink);text-decoration:underline}
+    .hero{display:grid;grid-template-columns:1.03fr 1fr;align-items:center;gap:clamp(1rem,4vw,4rem);padding:clamp(2rem,6vw,5rem) 0}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(3.2rem,7.5vw,7.1rem);line-height:.91;letter-spacing:-.08em;font-weight:780}
+    .hero p{margin:1.4rem 0;color:var(--muted);max-width:31ch;font-size:clamp(1.05rem,2vw,1.3rem)}
+    .cta,.random{display:inline-flex;align-items:center;min-height:44px;padding:.65rem 1rem;border-radius:.45rem;font-weight:700}
+    .cta{background:var(--accent);color:var(--base)}
+    .cta:hover{background:#ffcfbb}
+    .hero-art{aspect-ratio:1.28;background:#30234f;border-radius:49% 49% 8% 8%;overflow:hidden}
+    canvas{display:block;width:100%;height:100%}
+    h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.05;letter-spacing:-.045em}
+    .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:1.15rem}
+    .section-heading p,.caption p,#count{color:var(--muted)}
+    .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+    .feature{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:.7rem}
+    .feature:hover{border-color:var(--accent)}
+    .art{aspect-ratio:2;background:#362952}
+    .orange .art{background:#482a49}.mint .art{background:#213e4b}
+    .caption{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1rem}
+    .caption h3{line-height:1.18;font-size:clamp(1.06rem,2vw,1.4rem)}
+    .caption p{margin-top:.25rem;font-size:.94rem}
+    .caption span,#catalog span{color:var(--accent)}
+    #archive{margin:clamp(3rem,7vw,6rem) 0 3rem;scroll-margin-top:1.5rem}
+    .tools{display:flex;align-items:end;gap:.8rem;margin:1.35rem 0 .65rem}
+    .tools label{display:grid;gap:.35rem;flex:1;max-width:31rem;color:var(--muted)}
+    input{width:100%;min-width:0;min-height:44px;padding:.65rem .85rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.45rem}
+    input::placeholder{color:var(--muted)}
+    .random{background:transparent;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+    .random:hover{border-color:var(--accent)}
+    #catalog{list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.5rem}
+    #catalog li{border-top:1px solid var(--line)}
+    #catalog a{display:flex;justify-content:space-between;align-items:center;gap:.65rem;min-height:48px;padding:.65rem 0}
+    #catalog a:hover{color:var(--accent)}
+    footer{border-top:1px solid var(--line)}
+    @media(max-width:53rem){.hero{grid-template-columns:1fr .85fr}#catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:36rem){.hero{grid-template-columns:1fr;gap:1.6rem}.hero-art{aspect-ratio:1.65}.features,#catalog{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column;gap:.35rem}.tools{align-items:start;flex-wrap:wrap}.tools label{flex-basis:100%}}
   </style>
 </head>
 <body>
-
-<header style="text-align:center; margin-bottom:3rem;">
-  <h1 style="font-size:3rem; margin-bottom:0.5rem;">Building Creative Machines (by Gonçalo Perdigão)</h1>
-  <p style="font-size:1.2rem; max-width:700px; margin:auto;">
-    Explore <strong>hundreds</strong> of sketches created with <code>p5.js</code> — interactive simulations, experiments, games, and visual wonders, all open and freely available.
-  </p>
-</header>
-
-  <input type="text" id="search" placeholder="Search sketches..." style="display:block; margin:2rem auto; padding:0.8rem 1rem; width:80%; max-width:400px; font-size:1rem; border-radius:8px; border:1px solid #ccc;">
-
-  <div class="grid">
-    
-    <div class="card" data-url="sketch-1974503-the-space-sprint/index.html">
-      <div class="title">1974503 The Space Sprint</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975117-breakout/index.html">
-      <div class="title">1975117 Breakout</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975142-snake/index.html">
-      <div class="title">1975142 Snake</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975153-perlin-magic/index.html">
-      <div class="title">1975153 Perlin Magic</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975161-moiré-effect/index.html">
-      <div class="title">1975161 Moiré Effect</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975181-interactive-fractal-tree/index.html">
-      <div class="title">1975181 Interactive Fractal Tree</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975182-fireworks-effect/index.html">
-      <div class="title">1975182 Fireworks Effect</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975183-pebble-into-a-pond/index.html">
-      <div class="title">1975183 Pebble Into A Pond</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975185-mesmerizing-pattern/index.html">
-      <div class="title">1975185 Mesmerizing Pattern</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975197-particle-cat/index.html">
-      <div class="title">1975197 Particle Cat</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975205-snooker-chaos/index.html">
-      <div class="title">1975205 Snooker Chaos</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975208-forces/index.html">
-      <div class="title">1975208 Forces</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975211-follow-light-painting/index.html">
-      <div class="title">1975211 Follow Light Painting</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975215-swirling-effect/index.html">
-      <div class="title">1975215 Swirling Effect</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975217-fibonacci-spiral/index.html">
-      <div class="title">1975217 Fibonacci Spiral</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975219-lissajous-curve/index.html">
-      <div class="title">1975219 Lissajous Curve</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975221-mandelbrot-set/index.html">
-      <div class="title">1975221 Mandelbrot Set</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975223-sierpinski-chaos-triangle/index.html">
-      <div class="title">1975223 Sierpinski Chaos Triangle</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975225-times-tables-on-a-circle/index.html">
-      <div class="title">1975225 Times Tables On A Circle</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975227-i-time-tables/index.html">
-      <div class="title">1975227 I Time Tables</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975231-diffusion-limited-aggregation/index.html">
-      <div class="title">1975231 Diffusion Limited Aggregation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975232-stuck-particles/index.html">
-      <div class="title">1975232 Stuck Particles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975233-anti-gravity-explosion/index.html">
-      <div class="title">1975233 Anti Gravity Explosion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975235-red-repulsion/index.html">
-      <div class="title">1975235 Red Repulsion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975241-red-and-green-festival/index.html">
-      <div class="title">1975241 Red And Green Festival</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975242-fourier-series-epicycle/index.html">
-      <div class="title">1975242 Fourier Series Epicycle</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975243-cellular-automata/index.html">
-      <div class="title">1975243 Cellular Automata</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975244-julia-set/index.html">
-      <div class="title">1975244 Julia Set</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975247-lindenmayer-system/index.html">
-      <div class="title">1975247 Lindenmayer System</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975250-mandelbrot-set/index.html">
-      <div class="title">1975250 Mandelbrot Set</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975252-gravitational-attraction/index.html">
-      <div class="title">1975252 Gravitational Attraction</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975257-gray-scott-model/index.html">
-      <div class="title">1975257 Gray Scott Model</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975259-harmonograph/index.html">
-      <div class="title">1975259 Harmonograph</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975261-tessellations/index.html">
-      <div class="title">1975261 Tessellations</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975592-circle-sounds/index.html">
-      <div class="title">1975592 Circle Sounds</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975595-bounce-around/index.html">
-      <div class="title">1975595 Bounce Around</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975605-fourier-noises/index.html">
-      <div class="title">1975605 Fourier Noises</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975615-shooting-balls/index.html">
-      <div class="title">1975615 Shooting Balls</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975645-3d-box/index.html">
-      <div class="title">1975645 3D Box</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975646-3d-spiral/index.html">
-      <div class="title">1975646 3D Spiral</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975647-3d-fractal-tree/index.html">
-      <div class="title">1975647 3D Fractal Tree</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975648-3d-particle-system/index.html">
-      <div class="title">1975648 3D Particle System</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975649-interactive-light-show/index.html">
-      <div class="title">1975649 Interactive Light Show</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975880-boids/index.html">
-      <div class="title">1975880 Boids</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975881-fractal-forests/index.html">
-      <div class="title">1975881 Fractal Forests</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975884-gravity-effects/index.html">
-      <div class="title">1975884 Gravity Effects</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975887-fade-away/index.html">
-      <div class="title">1975887 Fade Away</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975888-fade-away-fest/index.html">
-      <div class="title">1975888 Fade Away Fest</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975889-attraction-fest/index.html">
-      <div class="title">1975889 Attraction Fest</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975890-firework-fest/index.html">
-      <div class="title">1975890 Firework Fest</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975892-soundify/index.html">
-      <div class="title">1975892 Soundify</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975893-fluid-motion/index.html">
-      <div class="title">1975893 Fluid Motion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975896-bubble-sort/index.html">
-      <div class="title">1975896 Bubble Sort</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975897-truchet-tiling/index.html">
-      <div class="title">1975897 Truchet Tiling</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975898-breadth-first-search/index.html">
-      <div class="title">1975898 Breadth First Search</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975902-convex-hull-algorithm/index.html">
-      <div class="title">1975902 Convex Hull Algorithm</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1975903-finding-pi/index.html">
-      <div class="title">1975903 Finding Pi</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1976849-kaleidoscope/index.html">
-      <div class="title">1976849 Kaleidoscope</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1976851-colorful-shadow-puppetry/index.html">
-      <div class="title">1976851 Colorful Shadow Puppetry</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1976872-pendulum/index.html">
-      <div class="title">1976872 Pendulum</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1976879-what-time-is-it/index.html">
-      <div class="title">1976879 What Time Is It</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1976881-gear-with-me/index.html">
-      <div class="title">1976881 Gear With Me</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1993019-pixel-pong/index.html">
-      <div class="title">1993019 Pixel Pong</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1993446-crypto-chaser/index.html">
-      <div class="title">1993446 Crypto Chaser</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1995501-flippers/index.html">
-      <div class="title">1995501 Flippers</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1995854-lemmings/index.html">
-      <div class="title">1995854 Lemmings</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1996504-algorithm-g-website/index.html">
-      <div class="title">1996504 Algorithm G Website</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-1998126-mesmerizing-effect/index.html">
-      <div class="title">1998126 Mesmerizing Effect</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003083-pythagoras-theorem/index.html">
-      <div class="title">2003083 Pythagoras Theorem</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003084-golden-ratio-and-fibonacci/index.html">
-      <div class="title">2003084 Golden Ratio And Fibonacci</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003085-sinusoidal-functions/index.html">
-      <div class="title">2003085 Sinusoidal Functions</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003088-möbius-transformations-and-inversion/index.html">
-      <div class="title">2003088 Möbius Transformations And Inversion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003089-vector-fields-and-flow/index.html">
-      <div class="title">2003089 Vector Fields And Flow</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003991-chaotic-pendulum/index.html">
-      <div class="title">2003991 Chaotic Pendulum</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003993-quantum-tunneling/index.html">
-      <div class="title">2003993 Quantum Tunneling</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2003997-real-time-face-emoji-mimic/index.html">
-      <div class="title">2003997 Real Time Face Emoji Mimic</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2054539-counter/index.html">
-      <div class="title">2054539 Counter</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2085389-mister-dj/index.html">
-      <div class="title">2085389 Mister Dj</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2100932-lemmings-v2/index.html">
-      <div class="title">2100932 Lemmings V2</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2106394-lemming-labyrinth/index.html">
-      <div class="title">2106394 Lemming Labyrinth</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2314528-respirar/index.html">
-      <div class="title">2314528 Respirar</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2353604-meissner-effect/index.html">
-      <div class="title">2353604 Meissner Effect</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2353605-effects-of-gravitational-waves/index.html">
-      <div class="title">2353605 Effects Of Gravitational Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2353606-reaction-diffusion-algorithm/index.html">
-      <div class="title">2353606 Reaction Diffusion Algorithm</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2353608-clifford-attractor/index.html">
-      <div class="title">2353608 Clifford Attractor</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2353611-product-adoption/index.html">
-      <div class="title">2353611 Product Adoption</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355059-aggressive-audio-reactive-particle-system/index.html">
-      <div class="title">2355059 Aggressive Audio Reactive Particle System</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355065-quasicrystal-flow/index.html">
-      <div class="title">2355065 Quasicrystal Flow</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355067-kaleidoscopic-vortex/index.html">
-      <div class="title">2355067 Kaleidoscopic Vortex</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355070-hypercube-flux/index.html">
-      <div class="title">2355070 Hypercube Flux</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355090-lemming-drop/index.html">
-      <div class="title">2355090 Lemming Drop</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355106-lemming-drop/index.html">
-      <div class="title">2355106 Lemming Drop</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2355314-g-power/index.html">
-      <div class="title">2355314 G Power</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2359508-lemming-drop/index.html">
-      <div class="title">2359508 Lemming Drop</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2359609-funny-rhino/index.html">
-      <div class="title">2359609 Funny Rhino</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2359635-mini-car-racing/index.html">
-      <div class="title">2359635 Mini Car Racing</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2359850-whisker-chase/index.html">
-      <div class="title">2359850 Whisker Chase</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2388050-super-car-game/index.html">
-      <div class="title">2388050 Super Car Game</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2389128-retro-penalty-game/index.html">
-      <div class="title">2389128 Retro Penalty Game</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2389142-asteroid-dodger/index.html">
-      <div class="title">2389142 Asteroid Dodger</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2392424-rainfall/index.html">
-      <div class="title">2392424 Rainfall</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2392444-snow-simulation/index.html">
-      <div class="title">2392444 Snow Simulation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395873-harmonic-flow/index.html">
-      <div class="title">2395873 Harmonic Flow</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395900-lissajous-curve-controls/index.html">
-      <div class="title">2395900 Lissajous Curve Controls</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395910-superformula/index.html">
-      <div class="title">2395910 Superformula</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395911-hypotrochoid/index.html">
-      <div class="title">2395911 Hypotrochoid</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395970-lorenz-attractor-with-sliders/index.html">
-      <div class="title">2395970 Lorenz Attractor With Sliders</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395974-charged-particle/index.html">
-      <div class="title">2395974 Charged Particle</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395978-magnetic-field/index.html">
-      <div class="title">2395978 Magnetic Field</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2395984-magnetic-field-and-gravity/index.html">
-      <div class="title">2395984 Magnetic Field And Gravity</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2396267-dynamic-harmony/index.html">
-      <div class="title">2396267 Dynamic Harmony</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2396272-radiant-flux/index.html">
-      <div class="title">2396272 Radiant Flux</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2396279-luminous-flow/index.html">
-      <div class="title">2396279 Luminous Flow</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2396290-kinetic-grid/index.html">
-      <div class="title">2396290 Kinetic Grid</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2396295-ethereal-pulse-grid/index.html">
-      <div class="title">2396295 Ethereal Pulse Grid</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2398679-bouncing-and-shifting-winds/index.html">
-      <div class="title">2398679 Bouncing And Shifting Winds</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2399390-ocean-waves/index.html">
-      <div class="title">2399390 Ocean Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2399391-more-waves/index.html">
-      <div class="title">2399391 More Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2399397-brownian-waves/index.html">
-      <div class="title">2399397 Brownian Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2399405-probabilistic-drift/index.html">
-      <div class="title">2399405 Probabilistic Drift</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2399441-brownian-cannon/index.html">
-      <div class="title">2399441 Brownian Cannon</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2401555-maze-glide/index.html">
-      <div class="title">2401555 Maze Glide</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2408925-cos-sin-curves/index.html">
-      <div class="title">2408925 Cos Sin Curves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2408932-eulers-number/index.html">
-      <div class="title">2408932 Eulers Number</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2408936-vector-addition/index.html">
-      <div class="title">2408936 Vector Addition</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2412298-flower-garden/index.html">
-      <div class="title">2412298 Flower Garden</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2412305-butterflies/index.html">
-      <div class="title">2412305 Butterflies</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2412918-flow-field-of-particles/index.html">
-      <div class="title">2412918 Flow Field Of Particles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2412939-flock-of-birds/index.html">
-      <div class="title">2412939 Flock Of Birds</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2412963-fireflies-with-kuramoto-model/index.html">
-      <div class="title">2412963 Fireflies With Kuramoto Model</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2415406-mycelium-network/index.html">
-      <div class="title">2415406 Mycelium Network</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2415410-nebulae-network/index.html">
-      <div class="title">2415410 Nebulae Network</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2415413-flowing-contours/index.html">
-      <div class="title">2415413 Flowing Contours</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2415417-pulsating-orbitals/index.html">
-      <div class="title">2415417 Pulsating Orbitals</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2415423-coral-dream/index.html">
-      <div class="title">2415423 Coral Dream</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2417370-click-shift-tiles/index.html">
-      <div class="title">2417370 Click Shift Tiles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2418391-mechanical-harmony/index.html">
-      <div class="title">2418391 Mechanical Harmony</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2418415-sun-earth-and-moon/index.html">
-      <div class="title">2418415 Sun Earth And Moon</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2420305-random-walkers/index.html">
-      <div class="title">2420305 Random Walkers</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2420310-bezier-curve/index.html">
-      <div class="title">2420310 Bezier Curve</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2420338-words-in-particles/index.html">
-      <div class="title">2420338 Words In Particles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2420380-textspark/index.html">
-      <div class="title">2420380 Textspark</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2420395-particle-word-star/index.html">
-      <div class="title">2420395 Particle Word Star</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2423528-jump-scare/index.html">
-      <div class="title">2423528 Jump Scare</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425508-sorting-spirals/index.html">
-      <div class="title">2425508 Sorting Spirals</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425512-radial-sorting-waves/index.html">
-      <div class="title">2425512 Radial Sorting Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425513-sorting-galaxy/index.html">
-      <div class="title">2425513 Sorting Galaxy</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425517-milky-way/index.html">
-      <div class="title">2425517 Milky Way</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425521-gravity-dance/index.html">
-      <div class="title">2425521 Gravity Dance</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2425522-gravity-dance-with-limits/index.html">
-      <div class="title">2425522 Gravity Dance With Limits</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2428964-celestial-whirl/index.html">
-      <div class="title">2428964 Celestial Whirl</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2431080-serigrafias/index.html">
-      <div class="title">2431080 Serigrafias</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2431681-art-generation/index.html">
-      <div class="title">2431681 Art Generation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2437971-ofo-star/index.html">
-      <div class="title">2437971 Ofo Star</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438287-epic-fireworks/index.html">
-      <div class="title">2438287 Epic Fireworks</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438306-universe-creation/index.html">
-      <div class="title">2438306 Universe Creation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438316-random-forest/index.html">
-      <div class="title">2438316 Random Forest</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438324-spring-time/index.html">
-      <div class="title">2438324 Spring Time</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438335-metatrons-cube/index.html">
-      <div class="title">2438335 Metatrons Cube</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438351-yet-another-superformula/index.html">
-      <div class="title">2438351 Yet Another Superformula</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438367-gray-scott-reaction-diffusion/index.html">
-      <div class="title">2438367 Gray Scott Reaction Diffusion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2438386-dynamic-flow-field/index.html">
-      <div class="title">2438386 Dynamic Flow Field</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439204-a-algorithm/index.html">
-      <div class="title">2439204 A Algorithm</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439206-prims-algorithm/index.html">
-      <div class="title">2439206 Prims Algorithm</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439208-maze-problem-solution/index.html">
-      <div class="title">2439208 Maze Problem Solution</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439209-infinite-maze/index.html">
-      <div class="title">2439209 Infinite Maze</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439788-diffusion-limited-aggregation-simulation/index.html">
-      <div class="title">2439788 Diffusion Limited Aggregation Simulation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439790-langtons-ant-simulation/index.html">
-      <div class="title">2439790 Langtons Ant Simulation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439792-double-pendulum-with-chaotic-motion/index.html">
-      <div class="title">2439792 Double Pendulum With Chaotic Motion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439797-4d-tesseract-2d-plane/index.html">
-      <div class="title">2439797 4D Tesseract 2D Plane</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439802-parchment-geometric-harmony/index.html">
-      <div class="title">2439802 Parchment Geometric Harmony</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439804-interactive-mondrian-draw/index.html">
-      <div class="title">2439804 Interactive Mondrian Draw</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439805-interactive-miro-inspired-canvas/index.html">
-      <div class="title">2439805 Interactive Miro Inspired Canvas</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439806-pollock-splatter-art/index.html">
-      <div class="title">2439806 Pollock Splatter Art</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439808-pollock-style-art/index.html">
-      <div class="title">2439808 Pollock Style Art</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439811-miró-inspired-art/index.html">
-      <div class="title">2439811 Miró Inspired Art</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2439812-da-vincis-inspired-sketches/index.html">
-      <div class="title">2439812 Da Vincis Inspired Sketches</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2441528-universe-creation/index.html">
-      <div class="title">2441528 Universe Creation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2441578-dynamic-particle-formation/index.html">
-      <div class="title">2441578 Dynamic Particle Formation</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2442939-infinite-dynamic-formations/index.html">
-      <div class="title">2442939 Infinite Dynamic Formations</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2442954-trees-of-all-species/index.html">
-      <div class="title">2442954 Trees Of All Species</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2442968-infinite-life-structures/index.html">
-      <div class="title">2442968 Infinite Life Structures</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2442973-skylines/index.html">
-      <div class="title">2442973 Skylines</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2442976-galaxies-clouds-and-waves/index.html">
-      <div class="title">2442976 Galaxies Clouds And Waves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2443319-what-time-is-it/index.html">
-      <div class="title">2443319 What Time Is It</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2443329-watch/index.html">
-      <div class="title">2443329 Watch</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2443373-reality-is-an-illusion/index.html">
-      <div class="title">2443373 Reality Is An Illusion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2450196-triangle-and-angles/index.html">
-      <div class="title">2450196 Triangle And Angles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2456911-liquides/index.html">
-      <div class="title">2456911 Liquides</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2459236-liquid-motion/index.html">
-      <div class="title">2459236 Liquid Motion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2459267-vertex-shader/index.html">
-      <div class="title">2459267 Vertex Shader</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2459271-earth-with-sky/index.html">
-      <div class="title">2459271 Earth With Sky</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2459967-merger-sponge/index.html">
-      <div class="title">2459967 Merger Sponge</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2460858-dynamic-particles/index.html">
-      <div class="title">2460858 Dynamic Particles</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2460862-a-galaxy/index.html">
-      <div class="title">2460862 A Galaxy</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2460958-dynamic-world-of-physics/index.html">
-      <div class="title">2460958 Dynamic World Of Physics</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2462122-earth/index.html">
-      <div class="title">2462122 Earth</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2463832-epic-perlin/index.html">
-      <div class="title">2463832 Epic Perlin</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2463838-3d-particle-vortex/index.html">
-      <div class="title">2463838 3D Particle Vortex</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2471206-aurora-nexus/index.html">
-      <div class="title">2471206 Aurora Nexus</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2471212-particles-circles-and-mazes-chaos/index.html">
-      <div class="title">2471212 Particles Circles And Mazes Chaos</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2471230-layers-of-complexity/index.html">
-      <div class="title">2471230 Layers Of Complexity</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2471243-more-tiles-and-balls/index.html">
-      <div class="title">2471243 More Tiles And Balls</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2472587-line-particle-loop/index.html">
-      <div class="title">2472587 Line Particle Loop</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2477879-algorithm-g/index.html">
-      <div class="title">2477879 Algorithm G</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2482025-fractal-raymarching/index.html">
-      <div class="title">2482025 Fractal Raymarching</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2482029-lunatic-fractal-corridor/index.html">
-      <div class="title">2482029 Lunatic Fractal Corridor</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2482072-chaos-rider/index.html">
-      <div class="title">2482072 Chaos Rider</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2482080-lemming-cloud/index.html">
-      <div class="title">2482080 Lemming Cloud</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2482086-crystal-deflector/index.html">
-      <div class="title">2482086 Crystal Deflector</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2483348-infinite-vectors/index.html">
-      <div class="title">2483348 Infinite Vectors</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2484941-3d-bezier-curves/index.html">
-      <div class="title">2484941 3D Bezier Curves</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2485755-your-desktop/index.html">
-      <div class="title">2485755 Your Desktop</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2485762-pomodoro-style-focus-timer/index.html">
-      <div class="title">2485762 Pomodoro Style Focus Timer</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2485790-pixel-panties/index.html">
-      <div class="title">2485790 Pixel Panties</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2488927-generative-circular-city/index.html">
-      <div class="title">2488927 Generative Circular City</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2488930-winter-cycle/index.html">
-      <div class="title">2488930 Winter Cycle</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490401-chaotic-colorful-lissajous/index.html">
-      <div class="title">2490401 Chaotic Colorful Lissajous</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490402-gravity-orbits/index.html">
-      <div class="title">2490402 Gravity Orbits</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490404-superellipse-patterns/index.html">
-      <div class="title">2490404 Superellipse Patterns</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490406-quaternion-fractal-waveforms/index.html">
-      <div class="title">2490406 Quaternion Fractal Waveforms</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490408-hypercomplex-möbius-transformations/index.html">
-      <div class="title">2490408 Hypercomplex Möbius Transformations</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490410-dynamic-apollonian-flows/index.html">
-      <div class="title">2490410 Dynamic Apollonian Flows</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490412-chaotic-quaternion-attractors/index.html">
-      <div class="title">2490412 Chaotic Quaternion Attractors</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2490413-emergent-swarm-biology/index.html">
-      <div class="title">2490413 Emergent Swarm Biology</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2499048-generative-landscapes/index.html">
-      <div class="title">2499048 Generative Landscapes</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2499059-happy-2025/index.html">
-      <div class="title">2499059 Happy 2025</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2517433-illusoria/index.html">
-      <div class="title">2517433 Illusoria</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2523221-magnetic-repulsion/index.html">
-      <div class="title">2523221 Magnetic Repulsion</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2574544-workshop-iscte/index.html">
-      <div class="title">2574544 Workshop Iscte</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2575953-workshop-cst/index.html">
-      <div class="title">2575953 Workshop Cst</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2575960-centric-flows/index.html">
-      <div class="title">2575960 Centric Flows</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2575967-centric-kaleidoscopic/index.html">
-      <div class="title">2575967 Centric Kaleidoscopic</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2586960-workshop-pestana/index.html">
-      <div class="title">2586960 Workshop Pestana</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2589681-living-fractal-sphere/index.html">
-      <div class="title">2589681 Living Fractal Sphere</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2592239-workshop-redevaerk/index.html">
-      <div class="title">2592239 Workshop Redevaerk</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2601729-core-resonance-the-infinite-pulse/index.html">
-      <div class="title">2601729 Core Resonance The Infinite Pulse</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2603324-eg-bank/index.html">
-      <div class="title">2603324 Eg Bank</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2618213-dynamic-filters/index.html">
-      <div class="title">2618213 Dynamic Filters</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2618214-dynamic-filters-ii/index.html">
-      <div class="title">2618214 Dynamic Filters Ii</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2646130-errorflux/index.html">
-      <div class="title">2646130 Errorflux</div>
-    </div>
-    
-
-    <div class="card" data-url="sketch-2646132-faultline-reverie/index.html">
-      <div class="title">2646132 Faultline Reverie</div>
-    </div>
-
-    <div class="card" data-url="sketch-2647001-elegant-squares/index.html">
-      <div class="title">2647001 Elegant Squares</div>
-    </div>
-
-    <div class="card" data-url="sketch-2647002-enso-sunrise/index.html">
-      <div class="title">2647002 Enso Sunrise</div>
-    </div>
-
+  <div class="wrap">
+    <nav aria-label="Gallery"><a href="./">Gonçalo Perdigão</a><a href="https://github.com/gperdigao/buildingcreativemachines">Source on GitHub</a></nav>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <h1 id="title">Building<br>Creative<br>Machines</h1>
+          <p>Experiments in creative coding, from particle systems and fractals to playable games.</p>
+          <a class="cta" href="#archive">Browse all 244 sketches</a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><canvas id="hero-art" width="860" height="672"></canvas></div>
+      </section>
+      <section aria-labelledby="selected">
+        <div class="section-heading"><h2 id="selected">Start here</h2><p>Sketches open in a new tab.</p></div>
+        <div class="features">
+        <a class="feature violet" href="sketch-2355067-kaleidoscopic-vortex/index.html" target="_blank" rel="noopener">
+          <div class="art"><canvas aria-hidden="true" width="510" height="255" data-art="violet"></canvas></div>
+          <div class="caption"><div><h3>Kaleidoscopic Vortex</h3><p>Pattern in motion</p></div><span aria-hidden="true">↗</span></div>
+        </a>
+        <a class="feature orange" href="sketch-2395970-lorenz-attractor-with-sliders/index.html" target="_blank" rel="noopener">
+          <div class="art"><canvas aria-hidden="true" width="510" height="255" data-art="orange"></canvas></div>
+          <div class="caption"><div><h3>Lorenz Attractor</h3><p>A system on the edge of chaos</p></div><span aria-hidden="true">↗</span></div>
+        </a>
+        <a class="feature mint" href="sketch-1975880-boids/index.html" target="_blank" rel="noopener">
+          <div class="art"><canvas aria-hidden="true" width="510" height="255" data-art="mint"></canvas></div>
+          <div class="caption"><div><h3>Boids</h3><p>How flocks organise themselves</p></div><span aria-hidden="true">↗</span></div>
+        </a>
+        </div>
+      </section>
+      <section id="archive" aria-labelledby="archive-title">
+        <h2 id="archive-title">Sketch archive</h2>
+        <div class="tools" hidden>
+          <label for="q">Find a sketch<input id="q" type="search" placeholder="Try fractal, ocean or Pong" autocomplete="off"></label>
+          <button class="random" type="button">Random sketch</button>
+        </div>
+        <p id="count" role="status">244 sketches</p>
+        <ul id="catalog">
+        <li data-id="2484941"><a href="sketch-2484941-3d-bezier-curves/index.html" target="_blank" rel="noopener">3D Bezier Curves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975645"><a href="sketch-1975645-3d-box/index.html" target="_blank" rel="noopener">3D Box<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975647"><a href="sketch-1975647-3d-fractal-tree/index.html" target="_blank" rel="noopener">3D Fractal Tree<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975648"><a href="sketch-1975648-3d-particle-system/index.html" target="_blank" rel="noopener">3D Particle System<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2463838"><a href="sketch-2463838-3d-particle-vortex/index.html" target="_blank" rel="noopener">3D Particle Vortex<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975646"><a href="sketch-1975646-3d-spiral/index.html" target="_blank" rel="noopener">3D Spiral<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439797"><a href="sketch-2439797-4d-tesseract-2d-plane/index.html" target="_blank" rel="noopener">4D Tesseract 2D Plane<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439204"><a href="sketch-2439204-a-algorithm/index.html" target="_blank" rel="noopener">A Algorithm<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2460862"><a href="sketch-2460862-a-galaxy/index.html" target="_blank" rel="noopener">A Galaxy<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355059"><a href="sketch-2355059-aggressive-audio-reactive-particle-system/index.html" target="_blank" rel="noopener">Aggressive Audio Reactive Particle System<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2477879"><a href="sketch-2477879-algorithm-g/index.html" target="_blank" rel="noopener">Algorithm G<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1996504"><a href="sketch-1996504-algorithm-g-website/index.html" target="_blank" rel="noopener">Algorithm G Website<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975233"><a href="sketch-1975233-anti-gravity-explosion/index.html" target="_blank" rel="noopener">Anti Gravity Explosion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2431681"><a href="sketch-2431681-art-generation/index.html" target="_blank" rel="noopener">Art Generation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2389142"><a href="sketch-2389142-asteroid-dodger/index.html" target="_blank" rel="noopener">Asteroid Dodger<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975889"><a href="sketch-1975889-attraction-fest/index.html" target="_blank" rel="noopener">Attraction Fest<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2471206"><a href="sketch-2471206-aurora-nexus/index.html" target="_blank" rel="noopener">Aurora Nexus<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2420310"><a href="sketch-2420310-bezier-curve/index.html" target="_blank" rel="noopener">Bezier Curve<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975880"><a href="sketch-1975880-boids/index.html" target="_blank" rel="noopener">Boids<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975595"><a href="sketch-1975595-bounce-around/index.html" target="_blank" rel="noopener">Bounce Around<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2398679"><a href="sketch-2398679-bouncing-and-shifting-winds/index.html" target="_blank" rel="noopener">Bouncing And Shifting Winds<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975898"><a href="sketch-1975898-breadth-first-search/index.html" target="_blank" rel="noopener">Breadth First Search<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975117"><a href="sketch-1975117-breakout/index.html" target="_blank" rel="noopener">Breakout<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2399441"><a href="sketch-2399441-brownian-cannon/index.html" target="_blank" rel="noopener">Brownian Cannon<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2399397"><a href="sketch-2399397-brownian-waves/index.html" target="_blank" rel="noopener">Brownian Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975896"><a href="sketch-1975896-bubble-sort/index.html" target="_blank" rel="noopener">Bubble Sort<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2412305"><a href="sketch-2412305-butterflies/index.html" target="_blank" rel="noopener">Butterflies<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2428964"><a href="sketch-2428964-celestial-whirl/index.html" target="_blank" rel="noopener">Celestial Whirl<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975243"><a href="sketch-1975243-cellular-automata/index.html" target="_blank" rel="noopener">Cellular Automata<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2575960"><a href="sketch-2575960-centric-flows/index.html" target="_blank" rel="noopener">Centric Flows<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2575967"><a href="sketch-2575967-centric-kaleidoscopic/index.html" target="_blank" rel="noopener">Centric Kaleidoscopic<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2482072"><a href="sketch-2482072-chaos-rider/index.html" target="_blank" rel="noopener">Chaos Rider<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490401"><a href="sketch-2490401-chaotic-colorful-lissajous/index.html" target="_blank" rel="noopener">Chaotic Colorful Lissajous<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003991"><a href="sketch-2003991-chaotic-pendulum/index.html" target="_blank" rel="noopener">Chaotic Pendulum<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490412"><a href="sketch-2490412-chaotic-quaternion-attractors/index.html" target="_blank" rel="noopener">Chaotic Quaternion Attractors<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395974"><a href="sketch-2395974-charged-particle/index.html" target="_blank" rel="noopener">Charged Particle<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975592"><a href="sketch-1975592-circle-sounds/index.html" target="_blank" rel="noopener">Circle Sounds<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2417370"><a href="sketch-2417370-click-shift-tiles/index.html" target="_blank" rel="noopener">Click Shift Tiles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2353608"><a href="sketch-2353608-clifford-attractor/index.html" target="_blank" rel="noopener">Clifford Attractor<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1976851"><a href="sketch-1976851-colorful-shadow-puppetry/index.html" target="_blank" rel="noopener">Colorful Shadow Puppetry<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975902"><a href="sketch-1975902-convex-hull-algorithm/index.html" target="_blank" rel="noopener">Convex Hull Algorithm<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2415423"><a href="sketch-2415423-coral-dream/index.html" target="_blank" rel="noopener">Coral Dream<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2601729"><a href="sketch-2601729-core-resonance-the-infinite-pulse/index.html" target="_blank" rel="noopener">Core Resonance The Infinite Pulse<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2408925"><a href="sketch-2408925-cos-sin-curves/index.html" target="_blank" rel="noopener">Cos Sin Curves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2054539"><a href="sketch-2054539-counter/index.html" target="_blank" rel="noopener">Counter<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1993446"><a href="sketch-1993446-crypto-chaser/index.html" target="_blank" rel="noopener">Crypto Chaser<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2482086"><a href="sketch-2482086-crystal-deflector/index.html" target="_blank" rel="noopener">Crystal Deflector<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439812"><a href="sketch-2439812-da-vincis-inspired-sketches/index.html" target="_blank" rel="noopener">Da Vincis Inspired Sketches<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975231"><a href="sketch-1975231-diffusion-limited-aggregation/index.html" target="_blank" rel="noopener">Diffusion Limited Aggregation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439788"><a href="sketch-2439788-diffusion-limited-aggregation-simulation/index.html" target="_blank" rel="noopener">Diffusion Limited Aggregation Simulation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439792"><a href="sketch-2439792-double-pendulum-with-chaotic-motion/index.html" target="_blank" rel="noopener">Double Pendulum With Chaotic Motion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490410"><a href="sketch-2490410-dynamic-apollonian-flows/index.html" target="_blank" rel="noopener">Dynamic Apollonian Flows<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2618213"><a href="sketch-2618213-dynamic-filters/index.html" target="_blank" rel="noopener">Dynamic Filters<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2618214"><a href="sketch-2618214-dynamic-filters-ii/index.html" target="_blank" rel="noopener">Dynamic Filters Ii<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438386"><a href="sketch-2438386-dynamic-flow-field/index.html" target="_blank" rel="noopener">Dynamic Flow Field<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2396267"><a href="sketch-2396267-dynamic-harmony/index.html" target="_blank" rel="noopener">Dynamic Harmony<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2441578"><a href="sketch-2441578-dynamic-particle-formation/index.html" target="_blank" rel="noopener">Dynamic Particle Formation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2460858"><a href="sketch-2460858-dynamic-particles/index.html" target="_blank" rel="noopener">Dynamic Particles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2460958"><a href="sketch-2460958-dynamic-world-of-physics/index.html" target="_blank" rel="noopener">Dynamic World Of Physics<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2462122"><a href="sketch-2462122-earth/index.html" target="_blank" rel="noopener">Earth<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2459271"><a href="sketch-2459271-earth-with-sky/index.html" target="_blank" rel="noopener">Earth With Sky<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2353605"><a href="sketch-2353605-effects-of-gravitational-waves/index.html" target="_blank" rel="noopener">Effects Of Gravitational Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2603324"><a href="sketch-2603324-eg-bank/index.html" target="_blank" rel="noopener">Eg Bank<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2647001"><a href="sketch-2647001-elegant-squares/index.html" target="_blank" rel="noopener">Elegant Squares<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490413"><a href="sketch-2490413-emergent-swarm-biology/index.html" target="_blank" rel="noopener">Emergent Swarm Biology<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2647002"><a href="sketch-2647002-enso-sunrise/index.html" target="_blank" rel="noopener">Enso Sunrise<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438287"><a href="sketch-2438287-epic-fireworks/index.html" target="_blank" rel="noopener">Epic Fireworks<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2463832"><a href="sketch-2463832-epic-perlin/index.html" target="_blank" rel="noopener">Epic Perlin<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2646130"><a href="sketch-2646130-errorflux/index.html" target="_blank" rel="noopener">Errorflux<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2396295"><a href="sketch-2396295-ethereal-pulse-grid/index.html" target="_blank" rel="noopener">Ethereal Pulse Grid<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2408932"><a href="sketch-2408932-eulers-number/index.html" target="_blank" rel="noopener">Eulers Number<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975887"><a href="sketch-1975887-fade-away/index.html" target="_blank" rel="noopener">Fade Away<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975888"><a href="sketch-1975888-fade-away-fest/index.html" target="_blank" rel="noopener">Fade Away Fest<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2646132"><a href="sketch-2646132-faultline-reverie/index.html" target="_blank" rel="noopener">Faultline Reverie<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975217"><a href="sketch-1975217-fibonacci-spiral/index.html" target="_blank" rel="noopener">Fibonacci Spiral<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975903"><a href="sketch-1975903-finding-pi/index.html" target="_blank" rel="noopener">Finding Pi<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2412963"><a href="sketch-2412963-fireflies-with-kuramoto-model/index.html" target="_blank" rel="noopener">Fireflies With Kuramoto Model<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975890"><a href="sketch-1975890-firework-fest/index.html" target="_blank" rel="noopener">Firework Fest<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975182"><a href="sketch-1975182-fireworks-effect/index.html" target="_blank" rel="noopener">Fireworks Effect<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1995501"><a href="sketch-1995501-flippers/index.html" target="_blank" rel="noopener">Flippers<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2412939"><a href="sketch-2412939-flock-of-birds/index.html" target="_blank" rel="noopener">Flock Of Birds<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2412918"><a href="sketch-2412918-flow-field-of-particles/index.html" target="_blank" rel="noopener">Flow Field Of Particles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2412298"><a href="sketch-2412298-flower-garden/index.html" target="_blank" rel="noopener">Flower Garden<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2415413"><a href="sketch-2415413-flowing-contours/index.html" target="_blank" rel="noopener">Flowing Contours<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975893"><a href="sketch-1975893-fluid-motion/index.html" target="_blank" rel="noopener">Fluid Motion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975211"><a href="sketch-1975211-follow-light-painting/index.html" target="_blank" rel="noopener">Follow Light Painting<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975208"><a href="sketch-1975208-forces/index.html" target="_blank" rel="noopener">Forces<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975605"><a href="sketch-1975605-fourier-noises/index.html" target="_blank" rel="noopener">Fourier Noises<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975242"><a href="sketch-1975242-fourier-series-epicycle/index.html" target="_blank" rel="noopener">Fourier Series Epicycle<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975881"><a href="sketch-1975881-fractal-forests/index.html" target="_blank" rel="noopener">Fractal Forests<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2482025"><a href="sketch-2482025-fractal-raymarching/index.html" target="_blank" rel="noopener">Fractal Raymarching<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2359609"><a href="sketch-2359609-funny-rhino/index.html" target="_blank" rel="noopener">Funny Rhino<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355314"><a href="sketch-2355314-g-power/index.html" target="_blank" rel="noopener">G Power<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2442976"><a href="sketch-2442976-galaxies-clouds-and-waves/index.html" target="_blank" rel="noopener">Galaxies Clouds And Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1976881"><a href="sketch-1976881-gear-with-me/index.html" target="_blank" rel="noopener">Gear With Me<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2488927"><a href="sketch-2488927-generative-circular-city/index.html" target="_blank" rel="noopener">Generative Circular City<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2499048"><a href="sketch-2499048-generative-landscapes/index.html" target="_blank" rel="noopener">Generative Landscapes<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003084"><a href="sketch-2003084-golden-ratio-and-fibonacci/index.html" target="_blank" rel="noopener">Golden Ratio And Fibonacci<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975252"><a href="sketch-1975252-gravitational-attraction/index.html" target="_blank" rel="noopener">Gravitational Attraction<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425521"><a href="sketch-2425521-gravity-dance/index.html" target="_blank" rel="noopener">Gravity Dance<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425522"><a href="sketch-2425522-gravity-dance-with-limits/index.html" target="_blank" rel="noopener">Gravity Dance With Limits<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975884"><a href="sketch-1975884-gravity-effects/index.html" target="_blank" rel="noopener">Gravity Effects<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490402"><a href="sketch-2490402-gravity-orbits/index.html" target="_blank" rel="noopener">Gravity Orbits<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975257"><a href="sketch-1975257-gray-scott-model/index.html" target="_blank" rel="noopener">Gray Scott Model<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438367"><a href="sketch-2438367-gray-scott-reaction-diffusion/index.html" target="_blank" rel="noopener">Gray Scott Reaction Diffusion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2499059"><a href="sketch-2499059-happy-2025/index.html" target="_blank" rel="noopener">Happy 2025<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395873"><a href="sketch-2395873-harmonic-flow/index.html" target="_blank" rel="noopener">Harmonic Flow<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975259"><a href="sketch-1975259-harmonograph/index.html" target="_blank" rel="noopener">Harmonograph<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490408"><a href="sketch-2490408-hypercomplex-möbius-transformations/index.html" target="_blank" rel="noopener">Hypercomplex Möbius Transformations<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355070"><a href="sketch-2355070-hypercube-flux/index.html" target="_blank" rel="noopener">Hypercube Flux<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395911"><a href="sketch-2395911-hypotrochoid/index.html" target="_blank" rel="noopener">Hypotrochoid<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975227"><a href="sketch-1975227-i-time-tables/index.html" target="_blank" rel="noopener">I Time Tables<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2517433"><a href="sketch-2517433-illusoria/index.html" target="_blank" rel="noopener">Illusoria<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2442939"><a href="sketch-2442939-infinite-dynamic-formations/index.html" target="_blank" rel="noopener">Infinite Dynamic Formations<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2442968"><a href="sketch-2442968-infinite-life-structures/index.html" target="_blank" rel="noopener">Infinite Life Structures<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439209"><a href="sketch-2439209-infinite-maze/index.html" target="_blank" rel="noopener">Infinite Maze<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2483348"><a href="sketch-2483348-infinite-vectors/index.html" target="_blank" rel="noopener">Infinite Vectors<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975181"><a href="sketch-1975181-interactive-fractal-tree/index.html" target="_blank" rel="noopener">Interactive Fractal Tree<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975649"><a href="sketch-1975649-interactive-light-show/index.html" target="_blank" rel="noopener">Interactive Light Show<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439805"><a href="sketch-2439805-interactive-miro-inspired-canvas/index.html" target="_blank" rel="noopener">Interactive Miro Inspired Canvas<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439804"><a href="sketch-2439804-interactive-mondrian-draw/index.html" target="_blank" rel="noopener">Interactive Mondrian Draw<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975244"><a href="sketch-1975244-julia-set/index.html" target="_blank" rel="noopener">Julia Set<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2423528"><a href="sketch-2423528-jump-scare/index.html" target="_blank" rel="noopener">Jump Scare<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1976849"><a href="sketch-1976849-kaleidoscope/index.html" target="_blank" rel="noopener">Kaleidoscope<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355067"><a href="sketch-2355067-kaleidoscopic-vortex/index.html" target="_blank" rel="noopener">Kaleidoscopic Vortex<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2396290"><a href="sketch-2396290-kinetic-grid/index.html" target="_blank" rel="noopener">Kinetic Grid<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439790"><a href="sketch-2439790-langtons-ant-simulation/index.html" target="_blank" rel="noopener">Langtons Ant Simulation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2471230"><a href="sketch-2471230-layers-of-complexity/index.html" target="_blank" rel="noopener">Layers Of Complexity<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2482080"><a href="sketch-2482080-lemming-cloud/index.html" target="_blank" rel="noopener">Lemming Cloud<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355090"><a href="sketch-2355090-lemming-drop/index.html" target="_blank" rel="noopener">Lemming Drop<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355106"><a href="sketch-2355106-lemming-drop/index.html" target="_blank" rel="noopener">Lemming Drop<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2359508"><a href="sketch-2359508-lemming-drop/index.html" target="_blank" rel="noopener">Lemming Drop<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2106394"><a href="sketch-2106394-lemming-labyrinth/index.html" target="_blank" rel="noopener">Lemming Labyrinth<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1995854"><a href="sketch-1995854-lemmings/index.html" target="_blank" rel="noopener">Lemmings<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2100932"><a href="sketch-2100932-lemmings-v2/index.html" target="_blank" rel="noopener">Lemmings V2<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975247"><a href="sketch-1975247-lindenmayer-system/index.html" target="_blank" rel="noopener">Lindenmayer System<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2472587"><a href="sketch-2472587-line-particle-loop/index.html" target="_blank" rel="noopener">Line Particle Loop<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2459236"><a href="sketch-2459236-liquid-motion/index.html" target="_blank" rel="noopener">Liquid Motion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2456911"><a href="sketch-2456911-liquides/index.html" target="_blank" rel="noopener">Liquides<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975219"><a href="sketch-1975219-lissajous-curve/index.html" target="_blank" rel="noopener">Lissajous Curve<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395900"><a href="sketch-2395900-lissajous-curve-controls/index.html" target="_blank" rel="noopener">Lissajous Curve Controls<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2589681"><a href="sketch-2589681-living-fractal-sphere/index.html" target="_blank" rel="noopener">Living Fractal Sphere<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395970"><a href="sketch-2395970-lorenz-attractor-with-sliders/index.html" target="_blank" rel="noopener">Lorenz Attractor With Sliders<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2396279"><a href="sketch-2396279-luminous-flow/index.html" target="_blank" rel="noopener">Luminous Flow<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2482029"><a href="sketch-2482029-lunatic-fractal-corridor/index.html" target="_blank" rel="noopener">Lunatic Fractal Corridor<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395978"><a href="sketch-2395978-magnetic-field/index.html" target="_blank" rel="noopener">Magnetic Field<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395984"><a href="sketch-2395984-magnetic-field-and-gravity/index.html" target="_blank" rel="noopener">Magnetic Field And Gravity<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2523221"><a href="sketch-2523221-magnetic-repulsion/index.html" target="_blank" rel="noopener">Magnetic Repulsion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975221"><a href="sketch-1975221-mandelbrot-set/index.html" target="_blank" rel="noopener">Mandelbrot Set<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975250"><a href="sketch-1975250-mandelbrot-set/index.html" target="_blank" rel="noopener">Mandelbrot Set<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2401555"><a href="sketch-2401555-maze-glide/index.html" target="_blank" rel="noopener">Maze Glide<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439208"><a href="sketch-2439208-maze-problem-solution/index.html" target="_blank" rel="noopener">Maze Problem Solution<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2418391"><a href="sketch-2418391-mechanical-harmony/index.html" target="_blank" rel="noopener">Mechanical Harmony<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2353604"><a href="sketch-2353604-meissner-effect/index.html" target="_blank" rel="noopener">Meissner Effect<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2459967"><a href="sketch-2459967-merger-sponge/index.html" target="_blank" rel="noopener">Merger Sponge<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1998126"><a href="sketch-1998126-mesmerizing-effect/index.html" target="_blank" rel="noopener">Mesmerizing Effect<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975185"><a href="sketch-1975185-mesmerizing-pattern/index.html" target="_blank" rel="noopener">Mesmerizing Pattern<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438335"><a href="sketch-2438335-metatrons-cube/index.html" target="_blank" rel="noopener">Metatrons Cube<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425517"><a href="sketch-2425517-milky-way/index.html" target="_blank" rel="noopener">Milky Way<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2359635"><a href="sketch-2359635-mini-car-racing/index.html" target="_blank" rel="noopener">Mini Car Racing<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439811"><a href="sketch-2439811-miró-inspired-art/index.html" target="_blank" rel="noopener">Miró Inspired Art<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2085389"><a href="sketch-2085389-mister-dj/index.html" target="_blank" rel="noopener">Mister Dj<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003088"><a href="sketch-2003088-möbius-transformations-and-inversion/index.html" target="_blank" rel="noopener">Möbius Transformations And Inversion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975161"><a href="sketch-1975161-moiré-effect/index.html" target="_blank" rel="noopener">Moiré Effect<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2471243"><a href="sketch-2471243-more-tiles-and-balls/index.html" target="_blank" rel="noopener">More Tiles And Balls<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2399391"><a href="sketch-2399391-more-waves/index.html" target="_blank" rel="noopener">More Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2415406"><a href="sketch-2415406-mycelium-network/index.html" target="_blank" rel="noopener">Mycelium Network<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2415410"><a href="sketch-2415410-nebulae-network/index.html" target="_blank" rel="noopener">Nebulae Network<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2399390"><a href="sketch-2399390-ocean-waves/index.html" target="_blank" rel="noopener">Ocean Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2437971"><a href="sketch-2437971-ofo-star/index.html" target="_blank" rel="noopener">Ofo Star<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439802"><a href="sketch-2439802-parchment-geometric-harmony/index.html" target="_blank" rel="noopener">Parchment Geometric Harmony<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975197"><a href="sketch-1975197-particle-cat/index.html" target="_blank" rel="noopener">Particle Cat<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2420395"><a href="sketch-2420395-particle-word-star/index.html" target="_blank" rel="noopener">Particle Word Star<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2471212"><a href="sketch-2471212-particles-circles-and-mazes-chaos/index.html" target="_blank" rel="noopener">Particles Circles And Mazes Chaos<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975183"><a href="sketch-1975183-pebble-into-a-pond/index.html" target="_blank" rel="noopener">Pebble Into A Pond<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1976872"><a href="sketch-1976872-pendulum/index.html" target="_blank" rel="noopener">Pendulum<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975153"><a href="sketch-1975153-perlin-magic/index.html" target="_blank" rel="noopener">Perlin Magic<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2485790"><a href="sketch-2485790-pixel-panties/index.html" target="_blank" rel="noopener">Pixel Panties<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1993019"><a href="sketch-1993019-pixel-pong/index.html" target="_blank" rel="noopener">Pixel Pong<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439806"><a href="sketch-2439806-pollock-splatter-art/index.html" target="_blank" rel="noopener">Pollock Splatter Art<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439808"><a href="sketch-2439808-pollock-style-art/index.html" target="_blank" rel="noopener">Pollock Style Art<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2485762"><a href="sketch-2485762-pomodoro-style-focus-timer/index.html" target="_blank" rel="noopener">Pomodoro Style Focus Timer<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2439206"><a href="sketch-2439206-prims-algorithm/index.html" target="_blank" rel="noopener">Prims Algorithm<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2399405"><a href="sketch-2399405-probabilistic-drift/index.html" target="_blank" rel="noopener">Probabilistic Drift<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2353611"><a href="sketch-2353611-product-adoption/index.html" target="_blank" rel="noopener">Product Adoption<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2415417"><a href="sketch-2415417-pulsating-orbitals/index.html" target="_blank" rel="noopener">Pulsating Orbitals<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003083"><a href="sketch-2003083-pythagoras-theorem/index.html" target="_blank" rel="noopener">Pythagoras Theorem<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003993"><a href="sketch-2003993-quantum-tunneling/index.html" target="_blank" rel="noopener">Quantum Tunneling<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2355065"><a href="sketch-2355065-quasicrystal-flow/index.html" target="_blank" rel="noopener">Quasicrystal Flow<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490406"><a href="sketch-2490406-quaternion-fractal-waveforms/index.html" target="_blank" rel="noopener">Quaternion Fractal Waveforms<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425512"><a href="sketch-2425512-radial-sorting-waves/index.html" target="_blank" rel="noopener">Radial Sorting Waves<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2396272"><a href="sketch-2396272-radiant-flux/index.html" target="_blank" rel="noopener">Radiant Flux<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2392424"><a href="sketch-2392424-rainfall/index.html" target="_blank" rel="noopener">Rainfall<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438316"><a href="sketch-2438316-random-forest/index.html" target="_blank" rel="noopener">Random Forest<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2420305"><a href="sketch-2420305-random-walkers/index.html" target="_blank" rel="noopener">Random Walkers<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2353606"><a href="sketch-2353606-reaction-diffusion-algorithm/index.html" target="_blank" rel="noopener">Reaction Diffusion Algorithm<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003997"><a href="sketch-2003997-real-time-face-emoji-mimic/index.html" target="_blank" rel="noopener">Real Time Face Emoji Mimic<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2443373"><a href="sketch-2443373-reality-is-an-illusion/index.html" target="_blank" rel="noopener">Reality Is An Illusion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975241"><a href="sketch-1975241-red-and-green-festival/index.html" target="_blank" rel="noopener">Red And Green Festival<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975235"><a href="sketch-1975235-red-repulsion/index.html" target="_blank" rel="noopener">Red Repulsion<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2314528"><a href="sketch-2314528-respirar/index.html" target="_blank" rel="noopener">Respirar<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2389128"><a href="sketch-2389128-retro-penalty-game/index.html" target="_blank" rel="noopener">Retro Penalty Game<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2431080"><a href="sketch-2431080-serigrafias/index.html" target="_blank" rel="noopener">Serigrafias<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975615"><a href="sketch-1975615-shooting-balls/index.html" target="_blank" rel="noopener">Shooting Balls<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975223"><a href="sketch-1975223-sierpinski-chaos-triangle/index.html" target="_blank" rel="noopener">Sierpinski Chaos Triangle<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003085"><a href="sketch-2003085-sinusoidal-functions/index.html" target="_blank" rel="noopener">Sinusoidal Functions<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2442973"><a href="sketch-2442973-skylines/index.html" target="_blank" rel="noopener">Skylines<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975142"><a href="sketch-1975142-snake/index.html" target="_blank" rel="noopener">Snake<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975205"><a href="sketch-1975205-snooker-chaos/index.html" target="_blank" rel="noopener">Snooker Chaos<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2392444"><a href="sketch-2392444-snow-simulation/index.html" target="_blank" rel="noopener">Snow Simulation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425513"><a href="sketch-2425513-sorting-galaxy/index.html" target="_blank" rel="noopener">Sorting Galaxy<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2425508"><a href="sketch-2425508-sorting-spirals/index.html" target="_blank" rel="noopener">Sorting Spirals<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975892"><a href="sketch-1975892-soundify/index.html" target="_blank" rel="noopener">Soundify<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438324"><a href="sketch-2438324-spring-time/index.html" target="_blank" rel="noopener">Spring Time<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975232"><a href="sketch-1975232-stuck-particles/index.html" target="_blank" rel="noopener">Stuck Particles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2418415"><a href="sketch-2418415-sun-earth-and-moon/index.html" target="_blank" rel="noopener">Sun Earth And Moon<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2388050"><a href="sketch-2388050-super-car-game/index.html" target="_blank" rel="noopener">Super Car Game<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2490404"><a href="sketch-2490404-superellipse-patterns/index.html" target="_blank" rel="noopener">Superellipse Patterns<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2395910"><a href="sketch-2395910-superformula/index.html" target="_blank" rel="noopener">Superformula<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975215"><a href="sketch-1975215-swirling-effect/index.html" target="_blank" rel="noopener">Swirling Effect<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975261"><a href="sketch-1975261-tessellations/index.html" target="_blank" rel="noopener">Tessellations<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2420380"><a href="sketch-2420380-textspark/index.html" target="_blank" rel="noopener">Textspark<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1974503"><a href="sketch-1974503-the-space-sprint/index.html" target="_blank" rel="noopener">The Space Sprint<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975225"><a href="sketch-1975225-times-tables-on-a-circle/index.html" target="_blank" rel="noopener">Times Tables On A Circle<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2442954"><a href="sketch-2442954-trees-of-all-species/index.html" target="_blank" rel="noopener">Trees Of All Species<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2450196"><a href="sketch-2450196-triangle-and-angles/index.html" target="_blank" rel="noopener">Triangle And Angles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1975897"><a href="sketch-1975897-truchet-tiling/index.html" target="_blank" rel="noopener">Truchet Tiling<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438306"><a href="sketch-2438306-universe-creation/index.html" target="_blank" rel="noopener">Universe Creation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2441528"><a href="sketch-2441528-universe-creation/index.html" target="_blank" rel="noopener">Universe Creation<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2408936"><a href="sketch-2408936-vector-addition/index.html" target="_blank" rel="noopener">Vector Addition<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2003089"><a href="sketch-2003089-vector-fields-and-flow/index.html" target="_blank" rel="noopener">Vector Fields And Flow<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2459267"><a href="sketch-2459267-vertex-shader/index.html" target="_blank" rel="noopener">Vertex Shader<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2443329"><a href="sketch-2443329-watch/index.html" target="_blank" rel="noopener">Watch<span aria-hidden="true">↗</span></a></li>
+        <li data-id="1976879"><a href="sketch-1976879-what-time-is-it/index.html" target="_blank" rel="noopener">What Time Is It<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2443319"><a href="sketch-2443319-what-time-is-it/index.html" target="_blank" rel="noopener">What Time Is It<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2359850"><a href="sketch-2359850-whisker-chase/index.html" target="_blank" rel="noopener">Whisker Chase<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2488930"><a href="sketch-2488930-winter-cycle/index.html" target="_blank" rel="noopener">Winter Cycle<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2420338"><a href="sketch-2420338-words-in-particles/index.html" target="_blank" rel="noopener">Words In Particles<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2575953"><a href="sketch-2575953-workshop-cst/index.html" target="_blank" rel="noopener">Workshop Cst<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2574544"><a href="sketch-2574544-workshop-iscte/index.html" target="_blank" rel="noopener">Workshop Iscte<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2586960"><a href="sketch-2586960-workshop-pestana/index.html" target="_blank" rel="noopener">Workshop Pestana<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2592239"><a href="sketch-2592239-workshop-redevaerk/index.html" target="_blank" rel="noopener">Workshop Redevaerk<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2438351"><a href="sketch-2438351-yet-another-superformula/index.html" target="_blank" rel="noopener">Yet Another Superformula<span aria-hidden="true">↗</span></a></li>
+        <li data-id="2485755"><a href="sketch-2485755-your-desktop/index.html" target="_blank" rel="noopener">Your Desktop<span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </section>
+    </main>
+    <footer><span>Made with p5.js</span><a href="https://github.com/gperdigao">Gonçalo Perdigão on GitHub</a></footer>
   </div>
-
   <script>
-    document.querySelectorAll('.card').forEach(card => {
-      card.addEventListener('click', () => {
-        const url = card.getAttribute('data-url');
-        window.open(url, '_blank');
+    const search = document.querySelector('#q');
+    const entries = Array.from(document.querySelectorAll('#catalog li'), item => ({
+      item,
+      link: item.querySelector('a'),
+      text: normalize(item.textContent + ' ' + item.dataset.id)
+    }));
+    const count = document.querySelector('#count');
+    const random = document.querySelector('.random');
+    let matches = entries;
+
+    function normalize(text) {
+      return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+    }
+
+    search.addEventListener('input', () => {
+      const terms = normalize(search.value).trim().split(/\s+/);
+      matches = entries.filter(entry => {
+        entry.item.hidden = !terms.every(term => entry.text.includes(term));
+        return !entry.item.hidden;
       });
+      count.textContent = matches.length
+        ? matches.length + (matches.length === 1 ? ' sketch' : ' sketches')
+        : 'No sketches match. Try another search.';
+      random.disabled = !matches.length;
+    });
+
+    random.addEventListener('click', () => {
+      matches[Math.floor(Math.random() * matches.length)].link.click();
+    });
+    document.querySelector('.tools').hidden = false;
+
+    // Draw the gallery artwork locally, with no external assets or animation.
+    const hero = document.querySelector('#hero-art');
+    const ink = hero.getContext('2d');
+    if (ink) {
+      const {width, height} = hero;
+      const light = ink.createRadialGradient(width * .56, height * .32, 12, width * .5, height * .44, width * .69);
+      light.addColorStop(0, '#64467d');
+      light.addColorStop(1, '#211934');
+      ink.fillStyle = light;
+      ink.fillRect(0, 0, width, height);
+      ink.lineWidth = 1.15;
+      for (let ring = 0; ring < 68; ring++) {
+        const shift = ring / 68;
+        ink.strokeStyle = 'hsla(' + (258 + shift * 117) + ', 92%, ' + (73 + shift * 12) + '%, .53)';
+        ink.beginPath();
+        for (let i = 0; i <= 560; i++) {
+          const t = i / 560 * Math.PI * 2;
+          const radius = 145 + 47 * Math.cos(5 * t + shift * 4.1) + 60 * shift;
+          const x = width * .5 + radius * Math.cos(t) * 1.5 + 56 * Math.sin(2 * t + shift * 5);
+          const y = height * .48 + radius * Math.sin(t) * .99 + 39 * Math.sin(3 * t + shift * 4);
+          if (i === 0) ink.moveTo(x, y); else ink.lineTo(x, y);
+        }
+        ink.stroke();
+      }
+    }
+
+    document.querySelectorAll('[data-art]').forEach(canvas => {
+      const pen = canvas.getContext('2d');
+      if (!pen) return;
+      const {width, height} = canvas;
+      const art = canvas.dataset.art;
+      const palette = {violet: ['#30224c','#d4b0ff'], orange: ['#432747','#ffa994'], mint: ['#203843','#a4e7cd']};
+      pen.fillStyle = palette[art][0];
+      pen.fillRect(0, 0, width, height);
+      pen.strokeStyle = palette[art][1];
+      pen.lineWidth = 1;
+      for (let trail = 0; trail < 24; trail++) {
+        pen.globalAlpha = .25 + trail / 45;
+        pen.beginPath();
+        for (let i = 0; i <= 330; i++) {
+          const t = i / 330 * Math.PI * 2;
+          let x, y;
+          if (art === 'violet') {
+            const r = 62 + 20 * Math.cos(6 * t + trail / 5) + trail * 1.5;
+            x = Math.cos(t) * r * 1.36; y = Math.sin(t) * r;
+          } else if (art === 'orange') {
+            x = 132 * Math.sin(t * 2 + trail / 26) + 45 * Math.sin(t * 7);
+            y = 66 * Math.cos(t * 3 + trail / 22) + 18 * Math.sin(t * 8);
+          } else {
+            x = (i / 330 - .5) * width;
+            y = (trail - 12) * 7 + 34 * Math.sin(t * 1.8 + trail / 8) * Math.sin(t / 2);
+          }
+          if (i === 0) pen.moveTo(width / 2 + x, height / 2 + y);
+          else pen.lineTo(width / 2 + x, height / 2 + y);
+        }
+        pen.stroke();
+      }
     });
   </script>
-
-<script>
-  document.getElementById('search').addEventListener('input', function () {
-    const query = this.value.toLowerCase();
-    document.querySelectorAll('.card').forEach(card => {
-      const title = card.innerText.toLowerCase();
-      card.style.display = title.includes(query) ? 'block' : 'none';
-    });
-  });
-</script>
-
-  
 </body>
 </html>
